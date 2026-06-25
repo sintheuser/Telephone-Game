@@ -10,6 +10,8 @@ class Agent:
         self.sigma = 0.1 # Standard deviation of the normal distribution
 
     def alter_string(self, input_string):
+        if not input_string:
+            raise ValueError(f"Agent {self.agent_id}: alter_string received an empty string")
         # The agent alters the string based on its normal distribution
         if np.random.normal(self.mu, self.sigma) > 0.5:
             pos = random.randint(0, len(input_string) - 1)
@@ -69,6 +71,8 @@ class Agent:
 
 class Simulation:
     def __init__(self, num_agents):
+        if not isinstance(num_agents, int) or num_agents <= 0:
+            raise ValueError(f"num_agents must be a positive integer, got {num_agents!r}")
         self.agents = [Agent(i) for i in range(num_agents)]
         self.global_trust_scores = {i: 0.5 for i in range(num_agents)} # Centralized trust scores
         self.current_input = ""
@@ -76,6 +80,8 @@ class Simulation:
         self.timesteps = 0
 
     def generate_input(self, length=6):
+        if not isinstance(length, int) or length <= 0:
+            raise ValueError(f"Input length must be a positive integer, got {length!r}")
         return ''.join(random.choice(string.ascii_lowercase) for _ in range(length))
 
     def run_timestep(self):
@@ -110,6 +116,11 @@ class Simulation:
             agent.update_distribution(self.global_trust_scores)
 
 def string_distance(s1, s2):
+    if len(s1) != len(s2):
+        raise ValueError(
+            f"string_distance requires equal-length strings, "
+            f"got lengths {len(s1)} and {len(s2)}"
+        )
     return sum(c1 != c2 for c1, c2 in zip(s1, s2))
 
 
