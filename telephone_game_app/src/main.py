@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, send_file
 from flask_cors import CORS
 import os
 import json
+import logging
 import matplotlib
 matplotlib.use('Agg')  # Use non-interactive backend
 import matplotlib.pyplot as plt
@@ -10,7 +11,11 @@ import io
 import base64
 
 app = Flask(__name__, static_folder='static', template_folder='static')
-CORS(app)
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(32).hex())
+
+# Restrict CORS to allowed origins (configure via environment variable)
+allowed_origins = os.environ.get('CORS_ORIGINS', 'http://localhost:5001').split(',')
+CORS(app, origins=allowed_origins)
 
 @app.route('/')
 def index():
@@ -60,8 +65,10 @@ def run_simulation():
             'num_timesteps': NUM_TIMESTEPS
         })
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        app.logger.error(f"Simulation error: {e}")
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(host='0.0.0.0', port=5001, debug=debug_mode)
 
